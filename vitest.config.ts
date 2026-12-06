@@ -18,12 +18,12 @@ if (!BROWSERS.includes(requested as Browser))
 }
 const browser = requested as Browser;
 
-// The tests of the package's command, `relayout check`, run in Node, which it runs in. They don't depend on the
-// browser, so they run once, with Chrome: a run for Firefox or WebKit leaves them out.
-const commandTests = {
+// The tests of the package's command, `relayout check`, and of the agent skill run in Node, as the two do. They don't
+// depend on the browser the CSS is tested in, so they run once, with Chrome: a run for Firefox or WebKit leaves them out.
+const nodeTests = {
     test: {
-        name: 'command',
-        include: ['test/cli/**/*.test.ts'],
+        name: 'node',
+        include: ['test/cli/**/*.test.ts', 'test/skill/**/*.test.ts'],
         environment: 'node',
     },
 };
@@ -44,7 +44,7 @@ export default defineConfig({
                     },
                 },
             },
-            ...(browser === 'chromium' ? [commandTests] : []),
+            ...(browser === 'chromium' ? [nodeTests] : []),
         ],
     },
 });
