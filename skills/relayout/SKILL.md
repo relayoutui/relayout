@@ -99,6 +99,8 @@ Each time you write or change markup:
      that stick out;
    - an element with an `rl-` class and content inside that has no height or
      no width, such as a frame whose parent has no height;
+   - a heading, a paragraph or another element whose margin adds to the gap
+     of its layout (*Writing it*);
    - `relayout.css` not loaded on the page, and each file the page failed to
      load.
 
@@ -120,13 +122,15 @@ Each time you write or change markup:
 ```html
 <body class="rl-bg-surface rl-color-primary rl-font-sans">
     <div class="rl-column rl-height-screen-min">
-        <header class="rl-row rl-justify-between rl-gap-m rl-padding-x-xl rl-padding-y-m rl-border-bottom">
-            <strong>Acme</strong>
-            <nav class="rl-row rl-gap-l">
-                <a href="/docs">Docs</a>
-                <a href="/pricing">Pricing</a>
-                <a href="/login">Sign in</a>
-            </nav>
+        <header class="rl-border-bottom">
+            <div class="rl-row rl-justify-between rl-gap-m rl-width-xl rl-center-self rl-padding-x-l rl-padding-y-m">
+                <strong>Acme</strong>
+                <nav class="rl-row rl-gap-l">
+                    <a href="/docs">Docs</a>
+                    <a href="/pricing">Pricing</a>
+                    <a href="/login">Sign in</a>
+                </nav>
+            </div>
         </header>
         <main class="rl-column rl-gap-2xl rl-height-fill rl-width-xl rl-center-self rl-padding-x-l rl-padding-y-2xl">
             <section class="rl-column rl-align-center rl-gap-l">
@@ -152,9 +156,11 @@ Each time you write or change markup:
                 </article>
             </section>
         </main>
-        <footer class="rl-row rl-justify-between rl-gap-m rl-padding-m rl-border-top rl-color-muted">
-            <span>© Acme</span>
-            <a href="/privacy">Privacy</a>
+        <footer class="rl-border-top rl-color-muted">
+            <div class="rl-row rl-justify-between rl-gap-m rl-width-xl rl-center-self rl-padding-x-l rl-padding-y-m">
+                <span>© Acme</span>
+                <a href="/privacy">Privacy</a>
+            </div>
         </footer>
     </div>
 </body>
@@ -165,12 +171,15 @@ Each time you write or change markup:
   and footer leave (`rl-height-fill`), so the footer stays at the bottom of
   a short page. A longer page grows and scrolls.
 - The browser gives `body` an 8px margin, which makes a column as tall as
-  the window 16px taller than it, so a short page scrolls. The page's CSS
-  sets `body { margin: 0; }`.
+  the window 16px taller than it, so a short page scrolls, and gives
+  headings and paragraphs margins that add to each gap (*Writing it*). The
+  page's CSS sets `body, h1, h2, p { margin: 0; }`.
 - The header's two groups are pushed to its ends (`rl-justify-between`). On
   a phone, the links wrap below the name.
 - The main area is at most 1024px wide (`rl-width-xl`) and centered
-  (`rl-center-self`).
+  (`rl-center-self`). The header and the footer run across the window with
+  their borders, and the rows inside them take the main area's width,
+  centering and side padding, so all three line up.
 - The hero's column centers its children and their text (`rl-align-center`).
 - The grid puts as many cards side by side as fit at 200px or more each
   (`rl-grid-fit-l`), and stacks them on a phone.
@@ -226,6 +235,13 @@ around it. These ten rules are what goes wrong most:
   element fits.
 - Space siblings with `rl-gap-*`, not margins. `rl-padding-*` is the space
   inside.
+- The browser gives headings, paragraphs, lists, `pre`, `figure` and
+  `blockquote` a margin above and below. In a column, a row or a grid it
+  doesn't merge with the gap but adds to it, so the space comes out about
+  double. Where a gap spaces them, take the margins off in the page's CSS
+  (`h1, h2, h3, p, ul, ol, pre { margin: 0; }`). Running text, such as an
+  article or the body of a docs page, keeps its margins: put it in an
+  element with no layout class, where they space it as the browser does.
 - Say what grows: the element that should take the rest of a row is
   `rl-width-fill`, and of a column `rl-height-fill`.
 - Classes combine freely:

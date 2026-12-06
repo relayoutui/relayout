@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Takes pictures of a page at a phone and a desktop width, and at the desktop width in dark mode, and measures in the
 // same browser what a picture can hide: a page wider than the phone, which scrolls sideways; an element with an rl-
-// class and content inside that has no height or no width; relayout.css not loaded; and files the page failed to load.
+// class and content inside that has no height or no width; margins that add to the gap of a layout; relayout.css not
+// loaded; and files the page failed to load.
 //
 //   node look.mjs <file or URL> [--out <folder>]
 //
@@ -68,7 +69,7 @@ async function launch(chromium)
 
 /**
  * Measures the page, in the browser.
- * @returns {{ loaded: boolean, pageWidth: number, viewWidth: number, outside: string[], empty: string[] }}
+ * @returns {{ loaded: boolean, pageWidth: number, viewWidth: number, outside: string[], empty: string[], margins: string[] }}
  */
 function measure()
 {
@@ -121,7 +122,29 @@ function measure()
         return box.height < 1 || box.width < 1;
     });
 
-    return { loaded, pageWidth, viewWidth, outside: outside.map(describe), empty: empty.map(describe) };
+    // Children of a layout with a gap whose margins add to it, such as the browser's margins on a heading or a
+    // paragraph: in a column or a grid those above and below, in a row those at the sides
+    const margins = [];
+    for (const layout of document.querySelectorAll('.rl-column, .rl-row, .rl-grid'))
+    {
+        const style = getComputedStyle(layout);
+        const across = layout.classList.contains('rl-row');
+        const gap = parseFloat(across ? style.columnGap : style.rowGap) || 0;
+        if (gap < 0.5 || !layout.getClientRects().length) continue;
+        for (const child of layout.children)
+        {
+            if (!child.getClientRects().length || child.classList.contains('rl-center-self')) continue;
+            const own = getComputedStyle(child);
+            if (own.position === 'absolute' || own.position === 'fixed') continue;
+            const [before, after] = across ? [own.marginLeft, own.marginRight] : [own.marginTop, own.marginBottom];
+            const margin = Math.max(parseFloat(before) || 0, parseFloat(after) || 0);
+            if (margin < 0.5) continue;
+            const tag = `<${child.localName}${child.id ? ` id="${child.id}"` : ''}${child.getAttribute('class') ? ` class="${child.getAttribute('class')}"` : ''}>`;
+            margins.push(`${tag}: a margin of ${Math.round(margin)} px ${across ? 'at its side' : 'above or below'}, in a gap of ${Math.round(gap)} px`);
+        }
+    }
+
+    return { loaded, pageWidth, viewWidth, outside: outside.map(describe), empty: empty.map(describe), margins };
 }
 
 /**
@@ -240,6 +263,12 @@ async function main(args)
                 {
                     findings.push(`${at}: no height or no width, with content inside:`);
                     for (const element of measured.empty.slice(0, LISTED)) findings.push(`    ${element}`);
+                }
+                if (measured.margins.length)
+                {
+                    findings.push(`${at}: margins that add to the gap of their layout, so the space is wider than the gap (take them off in the page's CSS):`);
+                    for (const element of measured.margins.slice(0, LISTED)) findings.push(`    ${element}`);
+                    if (measured.margins.length > LISTED) findings.push(`    and ${measured.margins.length - LISTED} more`);
                 }
             }
             await context.close();
