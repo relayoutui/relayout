@@ -105,15 +105,19 @@ Each time you write or change markup:
      load.
 
    It needs Playwright in the project: `npm install --no-save playwright`,
-   once. When it says there is no browser, run
-   `npx playwright install chromium`. When no browser can run at all, say
-   so, and ask the developer to look at both widths.
+   once. When it can't start a browser, it says why; with none installed,
+   run `npx playwright install chromium`. When no browser can run at all,
+   say so, and ask the developer to look at both widths. When it can't open
+   the page, check that the dev server is running at that address.
 
    Read every picture and compare it with what was asked: the columns and
    their order, what wraps or stacks at the phone width, what sticks out or
-   is cut, alignment and spacing. In the dark picture, check that the text
-   reads on its background, where the page follows dark mode. Fix what is
-   off, then check and look again: a fix moves what comes after it.
+   is cut, alignment and spacing, and what should line up across cards side
+   by side, such as their buttons at the bottom
+   ([patterns.md](references/patterns.md), *Cards whose buttons line up*).
+   In the dark picture, check that the text reads on its background, where
+   the page follows dark mode. Fix what is off, then check and look again:
+   a fix moves what comes after it.
 4. **Tell the developer** what changed, which widths you looked at, and what
    you couldn't check.
 

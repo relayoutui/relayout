@@ -197,6 +197,25 @@ is one line of your own on the grid.
 </div>
 ```
 
+**Cards whose buttons line up**, such as pricing plans. The cells of a
+grid row are as tall as the tallest, and in each card the part above the
+button takes the height left (`rl-height-fill`), so every button sits at
+the bottom of its card, whatever is above it. In an `rl-row`, which
+centers its children, add `rl-align-stretch` to make the cards as tall.
+
+```html
+<div class="rl-grid rl-grid-fit-l rl-gap-l">
+    <article class="rl-column rl-gap-m rl-padding-l rl-border rl-radius-m">
+        <h3>Team</h3>
+        <ul class="rl-column rl-gap-xs rl-height-fill">
+            <li>Unlimited members</li>
+            <li>Unlimited notes</li>
+        </ul>
+        <a href="#">Choose Team</a>
+    </article>
+</div>
+```
+
 **Equal columns that stack** on narrow screens:
 `<div class="rl-grid rl-gap-m">`, a cell for each.
 
