@@ -61,3 +61,49 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node .github/scripts/release.mjs finish "$GITHUB_REF_NAME"
+
+  # The agent skill, skills/relayout/, and the LICENSE go to relayoutui/relayout-skills once the release is out, so
+  # main there is always the skill of the latest release, which `gh skill install` and `npx skills add` install. The
+  # push uses a deploy key that writes to that repo only, a secret of the release environment. A re-run for the same
+  # release finds nothing to commit.
+  skill:
+    name: Agent skill
+    needs: github-release
+    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: read
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: relayout
+
+      - uses: actions/checkout@v5
+        with:
+          repository: relayoutui/relayout-skills
+          ref: main
+          ssh-key: ${{ secrets.SKILLS_DEPLOY_KEY }}
+          path: relayout-skills
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Copy the skill and the LICENSE
+        working-directory: relayout
+        run: node .github/scripts/copy-skill.mjs ../relayout-skills
+
+      - name: Commit and push to relayout-skills
+        working-directory: relayout-skills
+        run: |
+          if git diff --cached --quiet; then
+            echo "relayout-skills already has the skill of $GITHUB_REF_NAME"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "skill: $GITHUB_REF_NAME"
+          git push origin HEAD:main
