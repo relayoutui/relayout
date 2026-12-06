@@ -81,6 +81,18 @@ The colors are light until the page sets a `color-scheme`. To follow the system'
 :root { color-scheme: light dark; }
 ```
 
+## Checking the class names
+
+A class that Relayout doesn't have does nothing and shows no error. To find one:
+
+```bash
+npx @relayoutui/relayout check src
+```
+
+It lists each `rl-` class, `--rl-` variable and `<rl->` element in the files that the installed Relayout doesn't have,
+with the closest name it has, and exits with 1 when it finds one, so it can run in CI. A folder is read with its
+subfolders, except `node_modules`.
+
 ## Docs
 
 [relayout.net/docs](https://relayout.net/docs/)

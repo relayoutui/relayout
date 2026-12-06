@@ -1,7 +1,8 @@
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
-// The tests run in a real browser, headless, and test what the build made: run `npm run build` first.
+// The tests of the CSS and the element run in a real browser, headless. Every test tests what the build made: run
+// `npm run build` first.
 //
 // RELAYOUT_BROWSER picks the browser: `chromium` (the default), `firefox` or `webkit`. CI runs all three, one after
 // the other, in the job that builds. Chromium is the Google Chrome on the machine, which GitHub's Ubuntu runners
@@ -17,15 +18,33 @@ if (!BROWSERS.includes(requested as Browser))
 }
 const browser = requested as Browser;
 
+// The tests of the package's command, `relayout check`, run in Node, which it runs in. They don't depend on the
+// browser, so they run once, with Chrome: a run for Firefox or WebKit leaves them out.
+const commandTests = {
+    test: {
+        name: 'command',
+        include: ['test/cli/**/*.test.ts'],
+        environment: 'node',
+    },
+};
+
 export default defineConfig({
     test: {
-        include: ['test/**/*.test.ts'],
-        browser: {
-            enabled: true,
-            provider: playwright(browser === 'chromium' ? { launchOptions: { channel: 'chrome' } } : {}),
-            headless: true,
-            screenshotFailures: false,
-            instances: [{ browser }],
-        },
+        projects: [
+            {
+                test: {
+                    name: browser,
+                    include: ['test/*.test.ts'],
+                    browser: {
+                        enabled: true,
+                        provider: playwright(browser === 'chromium' ? { launchOptions: { channel: 'chrome' } } : {}),
+                        headless: true,
+                        screenshotFailures: false,
+                        instances: [{ browser }],
+                    },
+                },
+            },
+            ...(browser === 'chromium' ? [commandTests] : []),
+        ],
     },
 });

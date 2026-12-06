@@ -20,7 +20,7 @@ const WAIT_MS = Number(process.env.WAIT_MINUTES ?? 60) * 60 * 1000;
 const POLL_MS = 30 * 1000;
 const NOTICE_MS = 5 * 60 * 1000;
 // The files npm packs or builds from; a release that changes none of them ships the same code
-const PACKAGE_FILE = /^(src\/|package(-lock)?\.json$|readme|licen[cs]e|[^/]*\.config\.[cm]?[jt]s$|tsconfig[^/]*\.json$)/i;
+const PACKAGE_FILE = /^(src\/|cli\/|package(-lock)?\.json$|readme|licen[cs]e|[^/]*\.config\.[cm]?[jt]s$|tsconfig[^/]*\.json$)/i;
 const ICON = { ok: '✓', bad: '✗', skip: '-' };
 
 function fail(message)
