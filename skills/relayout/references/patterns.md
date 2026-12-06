@@ -285,40 +285,46 @@ which follows the width of an element instead of the window's.
 
 ## A sidebar that folds into a drawer
 
-The same `<details>` holds the sidebar. Below the width a button opens it as
-a drawer over the main area, under the header, with the rest dimmed. From
-the width up it is a column of the row.
+The same `<details>` holds the sidebar. Below the width a button in the
+header opens it as a drawer over the page, with the rest dimmed, and the
+main area has the full width. From the width up it is a column of the row.
 
 ```html
 <style>
-    .body { position: relative; container-type: inline-size; }
-    .drawer { align-self: start; padding: 0.5rem; }
+    .shell { position: relative; container-type: inline-size; }
+    /* Below the width the button sits at the start of the header, which leaves room for it */
+    .shell > header {
+        min-height: calc(2.25rem + 2 * var(--rl-space-m));
+        padding-inline-start: calc(2.25rem + 2 * var(--rl-space-m));
+    }
     .drawer > summary {
+        position: absolute; top: var(--rl-space-m); left: var(--rl-space-m);
         display: flex; align-items: center; justify-content: center;
         box-sizing: border-box; width: 2.25rem; height: 2.25rem;
         border: var(--rl-border-default); border-radius: 0.5rem;
         list-style: none; cursor: pointer;
     }
     .drawer > summary::-webkit-details-marker { display: none; }
-    /* A layer over the main area that belongs to the summary: a click on it closes the drawer */
+    /* A layer over the window that belongs to the summary: a click on it closes the drawer */
     .drawer[open] > summary::before {
-        content: ""; position: absolute; inset: 0; z-index: 1; background: hsl(0 0% 0% / 0.5);
+        content: ""; position: fixed; inset: 0; z-index: 1; background: hsl(0 0% 0% / 0.5);
     }
     .drawer > aside {
         position: absolute; inset: 0 auto 0 0; z-index: 2; width: min(12rem, 85%); overflow: auto;
         border-right: var(--rl-border-default); background: var(--rl-color-surface); box-shadow: var(--rl-shadow-xl);
     }
     @container (min-width: 32em) {
+        .shell > header { min-height: 0; padding-inline-start: var(--rl-space-m); }
         .drawer::details-content { content-visibility: visible; }
         .drawer > summary { display: none; }
-        .drawer { align-self: stretch; padding: 0; border-right: var(--rl-border-default); }
+        .drawer { align-self: stretch; border-right: var(--rl-border-default); }
         .drawer > aside { position: static; width: 12rem; border-right: 0; background: none; box-shadow: none; }
     }
 </style>
 
-<div class="rl-column rl-height-screen">
-    <header class="rl-padding-m">…</header>
-    <div class="body rl-row rl-nowrap rl-height-fill">
+<div class="shell rl-column rl-height-screen">
+    <header class="rl-row rl-gap-m rl-padding-m rl-border-bottom"><strong>Acme</strong></header>
+    <div class="rl-row rl-nowrap rl-height-fill">
         <details class="drawer">
             <summary aria-label="Sections">☰</summary>
             <aside>
@@ -333,6 +339,10 @@ the width up it is a column of the row.
 </div>
 ```
 
-Neither the `<details>` nor the `<aside>` is positioned, so the drawer and
-its dimming layer are placed against `.body`, which is also the element the
-query measures. Like the menu, it closes on a click outside, not on Esc.
+- Below the width the button and the drawer are placed against `.shell`,
+  since nothing between them is positioned: the button over the start of
+  the header, the drawer over the whole page, header included. With nothing
+  left in its flow, the `<details>` takes no width in the row.
+- The header's padding and height leave room for the button. The `rl-`
+  classes can't, since they don't change with the width.
+- Like the menu, it closes on a click outside, not on Esc.
