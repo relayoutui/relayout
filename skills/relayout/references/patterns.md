@@ -295,7 +295,7 @@ main area has the full width. From the width up it is a column of the row.
     /* Below the width the button sits at the start of the header, which leaves room for it */
     .shell > header {
         min-height: calc(2.25rem + 2 * var(--rl-space-m));
-        padding-inline-start: calc(2.25rem + 2 * var(--rl-space-m));
+        padding-left: calc(2.25rem + 2 * var(--rl-space-m));
     }
     .drawer > summary {
         position: absolute; top: var(--rl-space-m); left: var(--rl-space-m);
@@ -314,7 +314,7 @@ main area has the full width. From the width up it is a column of the row.
         border-right: var(--rl-border-default); background: var(--rl-color-surface); box-shadow: var(--rl-shadow-xl);
     }
     @container (min-width: 32em) {
-        .shell > header { min-height: 0; padding-inline-start: var(--rl-space-m); }
+        .shell > header { min-height: 0; padding-left: var(--rl-space-m); }
         .drawer::details-content { content-visibility: visible; }
         .drawer > summary { display: none; }
         .drawer { align-self: stretch; border-right: var(--rl-border-default); }

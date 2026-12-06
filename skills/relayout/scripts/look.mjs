@@ -47,25 +47,33 @@ function loadPlaywright()
 }
 
 /**
- * Starts Playwright's Chromium, or Google Chrome when that isn't installed.
+ * Starts Playwright's Chromium, or Google Chrome when that doesn't start.
  * @param {import('playwright').BrowserType} chromium
- * @returns {Promise<import('playwright').Browser | null>} the browser, or null when neither starts
+ * @returns {Promise<{ browser: import('playwright').Browser | null, errors: string[] }>} the browser, or null with
+ *   why each didn't start
  */
 async function launch(chromium)
 {
-    for (const options of [{}, { channel: 'chrome' }])
+    const errors = [];
+    for (const [name, options] of [['Playwright\'s Chromium', {}], ['Google Chrome', { channel: 'chrome' }]])
     {
         try
         {
-            return await chromium.launch(options);
+            return { browser: await chromium.launch(options), errors };
         }
-        catch
+        catch (error)
         {
-            // try the next
+            errors.push(`${name}: ${firstLine(error)}`);
         }
     }
-    return null;
+    return { browser: null, errors };
 }
+
+/**
+ * @param {unknown} error
+ * @returns {string} the first line of its message, without Playwright's `browserType.launch: ` or `page.goto: `
+ */
+const firstLine = error => String(error instanceof Error ? error.message : error).split('\n')[0].replace(/^[\w.]+: /, '');
 
 /**
  * Measures the page, in the browser.
@@ -133,11 +141,16 @@ function measure()
         if (gap < 0.5 || !layout.getClientRects().length) continue;
         for (const child of layout.children)
         {
-            if (!child.getClientRects().length || child.classList.contains('rl-center-self')) continue;
+            if (!child.getClientRects().length) continue;
             const own = getComputedStyle(child);
             if (own.position === 'absolute' || own.position === 'fixed') continue;
-            const [before, after] = across ? [own.marginLeft, own.marginRight] : [own.marginTop, own.marginBottom];
-            const margin = Math.max(parseFloat(before) || 0, parseFloat(after) || 0);
+            // An auto margin places the child, as rl-center-self or a margin that pushes it to the end do: it is
+            // left out, though the browser gives its size in px
+            const set = child.computedStyleMap();
+            const sides = across ? ['margin-left', 'margin-right'] : ['margin-top', 'margin-bottom'];
+            const margin = Math.max(0, ...sides
+                .filter(side => set.get(side)?.toString() !== 'auto')
+                .map(side => parseFloat(own.getPropertyValue(side)) || 0));
             if (margin < 0.5) continue;
             const tag = `<${child.localName}${child.id ? ` id="${child.id}"` : ''}${child.getAttribute('class') ? ` class="${child.getAttribute('class')}"` : ''}>`;
             margins.push(`${tag}: a margin of ${Math.round(margin)} px ${across ? 'at its side' : 'above or below'}, in a gap of ${Math.round(gap)} px`);
@@ -209,10 +222,12 @@ async function main(args)
         console.error('Playwright isn\'t installed in this project: run npm install --no-save playwright, then this again.');
         return 2;
     }
-    const browser = await launch(playwright.chromium);
+    const { browser, errors } = await launch(playwright.chromium);
     if (!browser)
     {
-        console.error('Playwright found no browser: run npx playwright install chromium, then this again.');
+        console.error('Playwright couldn\'t start a browser:');
+        for (const error of errors) console.error(`    ${error}`);
+        console.error('With none installed, run npx playwright install chromium, then this again.');
         return 2;
     }
 
@@ -237,7 +252,14 @@ async function main(args)
             }
             catch (error)
             {
-                if (error?.name !== 'TimeoutError') throw error;
+                // A page that is still loading is taken as it is. One that doesn't open is most often an app whose
+                // dev server isn't running yet, or runs at another address
+                if (error?.name !== 'TimeoutError')
+                {
+                    console.error(`Can't open ${target.url}: ${firstLine(error)}`);
+                    console.error('For an app, check that its dev server is running, at this address.');
+                    return 2;
+                }
             }
             await page.evaluate(() => document.fonts.ready.then(() => true));
 

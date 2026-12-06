@@ -91,7 +91,7 @@ npx @relayoutui/relayout check src
 
 It lists each `rl-` class, `--rl-` variable and `<rl->` element in the files that the installed Relayout doesn't have,
 with the closest name it has, and exits with 1 when it finds one, so it can run in CI. A folder is read with its
-subfolders, except `node_modules`.
+subfolders, except `node_modules` and folders whose name starts with a dot.
 
 ## Agent skill
 

@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -45,6 +46,7 @@ beforeAll(() =>
         '<hr class="rl-divider" id="divider">',
         '<div class="rl-column rl-gap-m"><h2 id="margined">Title</h2><p style="margin: 0;">Text</p></div>',
         '<div class="rl-row rl-gap-m" style="width: 300px;"><span class="rl-center-self" id="centered">Centered</span></div>',
+        '<div class="rl-row rl-gap-m" style="width: 300px;"><span>Start</span><span id="pushed" style="margin-inline-start: auto;">End</span></div>',
         '<div class="rl-column"><h3 id="no-gap">Title</h3></div>',
     ].join('')));
     writeFileSync(path.join(folder, 'unstyled.html'), '<!doctype html><html><body><div class="rl-row"><span>A</span></div></body></html>');
@@ -101,7 +103,12 @@ describe('look.mjs', () =>
         {
             expect(result.out).toMatch(/margins that add to the gap of their layout, so the space is wider than the gap \(take them off in the page's CSS\):\n {4}<h2 id="margined">: a margin of \d+ px above or below, in a gap of 8 px/);
             expect(result.out).not.toContain('id="no-gap"');
+        });
+
+        it('leaves out an auto margin, which places the child', () =>
+        {
             expect(result.out).not.toContain('id="centered"');
+            expect(result.out).not.toContain('id="pushed"');
         });
 
         it('leaves out what the page doesn\'t show, and an empty divider', () =>
@@ -122,6 +129,21 @@ describe('look.mjs', () =>
         const { code, out } = look('unstyled.html');
         expect(code).toBe(1);
         expect(out).toContain('Phone, 375 px: relayout.css isn\'t loaded here');
+    }, TIMEOUT);
+
+    it('says when a URL doesn\'t open, such as a dev server not running yet, and exits with 2', async () =>
+    {
+        // A port nothing listens on: one the system gave, closed again
+        const server = createServer();
+        await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+        const { port } = server.address() as AddressInfo;
+        await new Promise(resolve => server.close(resolve));
+
+        const { code, out, err } = look(`http://127.0.0.1:${port}/settings`);
+        expect(code).toBe(2);
+        expect(out).toBe('');
+        expect(err).toMatch(new RegExp(`^Can't open http://127\\.0\\.0\\.1:${port}/settings: net::ERR_CONNECTION_REFUSED`));
+        expect(err).toContain('For an app, check that its dev server is running, at this address.');
     }, TIMEOUT);
 
     it('names a path with no file at it, and exits with 2', () =>
