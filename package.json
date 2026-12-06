@@ -21,6 +21,9 @@
   "style": "dist/css/relayout.css",
   "types": "dist/js/types/index.d.ts",
   "customElements": "custom-elements.json",
+  "bin": {
+    "relayout": "cli/relayout.mjs"
+  },
   "exports": {
     ".": {
       "types": "./dist/js/types/index.d.ts",
@@ -40,7 +43,8 @@
   "files": [
     "dist",
     "types",
-    "custom-elements.json"
+    "custom-elements.json",
+    "cli"
   ],
   "scripts": {
     "prepublishOnly": "npm run build",

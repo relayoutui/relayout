@@ -81,6 +81,29 @@ The colors are light until the page sets a `color-scheme`. To follow the system'
 :root { color-scheme: light dark; }
 ```
 
+## Checking the class names
+
+A class that Relayout doesn't have does nothing and shows no error. To find one:
+
+```bash
+npx @relayoutui/relayout check src
+```
+
+It lists each `rl-` class, `--rl-` variable and `<rl->` element in the files that the installed Relayout doesn't have,
+with the closest name it has, and exits with 1 when it finds one, so it can run in CI. A folder is read with its
+subfolders, except `node_modules` and folders whose name starts with a dot.
+
+## Agent skill
+
+A skill that teaches AI coding agents, such as Claude Code, Codex, Cursor and GitHub Copilot, to lay out pages with
+Relayout's classes, check the class names and look at the page at a phone and a desktop width.
+
+```bash
+gh skill install relayoutui/relayout-skills relayout
+```
+
+[relayout.net/docs/agent-skill](https://relayout.net/docs/agent-skill/)
+
 ## Docs
 
 [relayout.net/docs](https://relayout.net/docs/)
