@@ -15,11 +15,8 @@ Use it as CSS classes. Inside another component's shadow root, where the page's 
 npm install @relayoutui/relayout
 ```
 
-Or load the CSS from a CDN, in the `<head>`:
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@relayoutui/relayout@0.8.1/dist/css/relayout.css" />
-```
+Or load the CSS from a CDN, with the `<link>` on the
+[Installation](https://relayout.net/docs/install/#cdn-installation) page.
 
 ## Example
 
