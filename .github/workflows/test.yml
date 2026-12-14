@@ -12,11 +12,12 @@ permissions:
 jobs:
   # The build makes the CSS and the script, then checks that TypeScript finds the types of the packed package. The
   # tests load that build in a real browser, in Chrome, which the runner has, then in Firefox and in WebKit, the engine
-  # of Safari, which Playwright installs. They are steps of one job, so the check keeps its name, and each browser runs
-  # even when the one before it failed, to show every browser's failures at once.
+  # of Safari, which run in Playwright's image. They are steps of one job, so the check keeps its name, and each browser
+  # runs even when the one before it failed, to show every browser's failures at once.
   test:
     name: Build and test
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
@@ -35,18 +36,24 @@ jobs:
       - name: Test in Chrome
         run: npm test
 
-      - name: Install Firefox and WebKit
+      # Playwright's image holds Firefox and WebKit with the system packages they need, so the job takes none from
+      # Ubuntu's mirror, which at times sends them at 60 kB/s. It must be the version of the playwright package, or
+      # the browsers aren't found.
+      - name: Get Firefox and WebKit
         if: ${{ !cancelled() }}
-        run: npx playwright install --with-deps firefox webkit
+        run: |
+          image="mcr.microsoft.com/playwright:v$(jq -r '.packages["node_modules/playwright"].version' package-lock.json)-noble"
+          docker pull --quiet "$image"
+          echo "PLAYWRIGHT_IMAGE=$image" >> "$GITHUB_ENV"
 
       - name: Test in Firefox
         if: ${{ !cancelled() }}
-        env:
-          RELAYOUT_BROWSER: firefox
-        run: npm test
+        run: >-
+          docker run --rm --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp -e RELAYOUT_BROWSER=firefox
+          -v "$PWD:$PWD" -w "$PWD" "$PLAYWRIGHT_IMAGE" npm test
 
       - name: Test in WebKit
         if: ${{ !cancelled() }}
-        env:
-          RELAYOUT_BROWSER: webkit
-        run: npm test
+        run: >-
+          docker run --rm --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp -e RELAYOUT_BROWSER=webkit
+          -v "$PWD:$PWD" -w "$PWD" "$PLAYWRIGHT_IMAGE" npm test
