@@ -9,6 +9,10 @@
 // keeps its own padding.
 @layer rl-defaults {
     .rl-grid { padding: var(--rl-padding-default, revert-layer); }
+
+    // The browser's margins on a cell, such as a paragraph's, would add to the gap; any margin rule of the page's own
+    // still applies (layouts/_column.scss)
+    .rl-grid > * { margin-block: 0; }
 }
 
 // A cell's minimum is capped at the grid's width, min(…, 100%), so in a grid narrower than one cell the single column

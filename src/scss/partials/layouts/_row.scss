@@ -9,6 +9,10 @@
 // keeps its own padding.
 @layer rl-defaults {
     .rl-row { padding: var(--rl-padding-default, revert-layer); }
+
+    // The browser's margins on a child, such as a paragraph's, would make the row taller and add to the gap between
+    // lines; any margin rule of the page's own still applies (layouts/_column.scss)
+    .rl-row > * { margin-block: 0; }
 }
 
 .rl-row {

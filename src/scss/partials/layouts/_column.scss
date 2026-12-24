@@ -2,14 +2,19 @@
  * column
  */
 
-// The default padding and the text alignment are in a cascade layer, so a rule of the page's own beats them, whatever
-// its weight or the order of the style sheets, unless the page keeps that rule in a cascade layer declared before this
-// one. rl-padding-* and rl-text-* (outside a layer) still beat them.
+// The default padding, the text alignment and the children's margins are in a cascade layer, so a rule of the page's
+// own beats them, whatever its weight or the order of the style sheets, unless the page keeps that rule in a cascade
+// layer declared before this one. rl-padding-* and rl-text-* (outside a layer) still beat them.
 @layer rl-defaults {
     // The variable isn't defined until a page sets it, and the fallback, revert-layer, is the value there would be
     // without this layer: what the page or the browser gives the element, so a ul or a button with this class keeps its
     // own padding.
     .rl-column { padding: var(--rl-padding-default, revert-layer); }
+
+    // The gap is the space between children: a margin the browser gives a heading, a paragraph or a list would add to
+    // it, since a flex layout doesn't collapse margins. The layer takes off the browser's margins only, and any margin
+    // rule of the page's own still applies, as a margin-top: auto that pushes a child to the end.
+    .rl-column > * { margin-block: 0; }
 
     // rl-align-* on a column also aligns the text, so a paragraph that wraps in a centered column is centered too
     .rl-column.rl-align-start { text-align: start; }

@@ -130,8 +130,9 @@ function measure()
         return box.height < 1 || box.width < 1;
     });
 
-    // Children of a layout with a gap whose margins add to it, such as the browser's margins on a heading or a
-    // paragraph: in a column or a grid those above and below, in a row those at the sides
+    // Children of a layout with a gap whose margins add to it: in a column or a grid those above and below, in a row
+    // those at the sides. relayout.css takes the browser's margins above and below off a layout's children, so in a
+    // column or a grid these are the page's own
     const margins = [];
     for (const layout of document.querySelectorAll('.rl-column, .rl-row, .rl-grid'))
     {

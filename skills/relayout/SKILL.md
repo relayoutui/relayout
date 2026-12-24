@@ -99,8 +99,8 @@ Each time you write or change markup:
      that stick out;
    - an element with an `rl-` class and content inside that has no height or
      no width, such as a frame whose parent has no height;
-   - a heading, a paragraph or another element whose margin adds to the gap
-     of its layout (*Writing it*);
+   - an element whose margin, set in the page's CSS, adds to the gap of its
+     layout (*Writing it*);
    - `relayout.css` not loaded on the page, and each file the page failed to
      load.
 
@@ -175,9 +175,9 @@ Each time you write or change markup:
   and footer leave (`rl-height-fill`), so the footer stays at the bottom of
   a short page. A longer page grows and scrolls.
 - The browser gives `body` an 8px margin, which makes a column as tall as
-  the window 16px taller than it, so a short page scrolls, and gives
-  headings and paragraphs margins that add to each gap (*Writing it*). The
-  page's CSS sets `body, h1, h2, p { margin: 0; }`.
+  the window 16px taller than it, so a short page scrolls. The page's CSS
+  sets `body { margin: 0; }`. The headings and paragraphs need nothing: a
+  layout takes the browser's margins off its children (*Writing it*).
 - The header's two groups are pushed to its ends (`rl-justify-between`). On
   a phone, the links wrap below the name.
 - The main area is at most 1024px wide (`rl-width-xl`) and centered
@@ -242,12 +242,12 @@ around it. These ten rules are what goes wrong most:
 - Space siblings with `rl-gap-*`, not margins. `rl-padding-*` is the space
   inside.
 - The browser gives headings, paragraphs, lists, `pre`, `figure` and
-  `blockquote` a margin above and below. In a column, a row or a grid it
-  doesn't merge with the gap but adds to it, so the space comes out about
-  double. Where a gap spaces them, take the margins off in the page's CSS
-  (`h1, h2, h3, p, ul, ol, pre { margin: 0; }`). Running text, such as an
-  article or the body of a docs page, keeps its margins: put it in an
-  element with no layout class, where they space it as the browser does.
+  `blockquote` a margin above and below. A column, a row and a grid take
+  those off their children, so the gap is the only space between them. A
+  margin the page's own CSS sets still applies, and adds to the gap rather
+  than merging with it. Running text, such as an article or the body of a
+  docs page, keeps its margins: put it in an element with no layout class,
+  where they space it as the browser does.
 - Say what grows: the element that should take the rest of a row is
   `rl-width-fill`, and of a column `rl-height-fill`.
 - Classes combine freely:

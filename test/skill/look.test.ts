@@ -44,10 +44,10 @@ beforeAll(() =>
         '<details><summary>More</summary><div class="rl-row" id="closed">In a closed details</div></details>',
         '<div hidden><div class="rl-row" id="hidden">Hidden</div></div>',
         '<hr class="rl-divider" id="divider">',
-        '<div class="rl-column rl-gap-m"><h2 id="margined">Title</h2><p style="margin: 0;">Text</p></div>',
+        '<div class="rl-column rl-gap-m"><h2 id="margined" style="margin-bottom: 24px;">Title</h2><p id="plain">Text</p></div>',
         '<div class="rl-row rl-gap-m" style="width: 300px;"><span class="rl-center-self" id="centered">Centered</span></div>',
         '<div class="rl-row rl-gap-m" style="width: 300px;"><span>Start</span><span id="pushed" style="margin-inline-start: auto;">End</span></div>',
-        '<div class="rl-column"><h3 id="no-gap">Title</h3></div>',
+        '<div class="rl-column"><h3 id="no-gap" style="margin-bottom: 24px;">Title</h3></div>',
     ].join('')));
     writeFileSync(path.join(folder, 'unstyled.html'), '<!doctype html><html><body><div class="rl-row"><span>A</span></div></body></html>');
 });
@@ -99,9 +99,10 @@ describe('look.mjs', () =>
             expect(result.out).toMatch(/no height or no width, with content inside:\n {4}<div id="flat" class="rl-frame">/);
         });
 
-        it('names a margin that adds to the gap of its layout, and not one in a layout with no gap', () =>
+        it('names a margin of the page\'s that adds to the gap of its layout, and not the browser\'s, nor one in a layout with no gap', () =>
         {
-            expect(result.out).toMatch(/margins that add to the gap of their layout, so the space is wider than the gap \(take them off in the page's CSS\):\n {4}<h2 id="margined">: a margin of \d+ px above or below, in a gap of 8 px/);
+            expect(result.out).toMatch(/margins that add to the gap of their layout, so the space is wider than the gap \(take them off in the page's CSS\):\n {4}<h2 id="margined">: a margin of 24 px above or below, in a gap of 8 px/);
+            expect(result.out).not.toContain('id="plain"');
             expect(result.out).not.toContain('id="no-gap"');
         });
 
