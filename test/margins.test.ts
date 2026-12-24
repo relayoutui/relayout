@@ -7,9 +7,9 @@ import { FORMS, PAGE_FORMS, layoutOf, mount, round, type Form, type Layout } fro
 // to the gap rather than collapsing it: a heading and a paragraph in a column with rl-gap-m would be about 40px apart,
 // not 8px. The rule is in the cascade layer rl-defaults, so it beats the browser's own styles and loses to a rule of the
 // page's, whatever its weight and the load order, unless the page keeps it in a cascade layer declared before
-// rl-defaults: a margin the page sets, as a margin-top: auto that pushes a child to the end, still applies. Inside a shadow root the component's own rules are where the page's would be. Only the
-// layout's own children lose them, and a frame keeps its child's. A dialog and a popover keep theirs, which center
-// them in the window.
+// rl-defaults: a margin the page sets, as a margin-top: auto that pushes a child to the end, still applies. Inside a
+// shadow root the component's own rules are where the page's would be. Only the layout's own children lose them, and
+// a frame keeps its child's. A dialog and a popover keep theirs, which center them in the window.
 
 const LAYOUTS: Layout[] = ['column', 'row', 'grid'];
 const added: HTMLStyleElement[] = [];
