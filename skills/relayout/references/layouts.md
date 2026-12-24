@@ -29,7 +29,8 @@ for page structure, forms, and any run of elements with even spacing.
   `rl-text-center` or `rl-text-end` on the column, or a rule of the page's
   own, wins over that text alignment:
   `rl-column rl-align-center rl-text-start` centers the children and starts
-  each line of their text at the start.
+  each line of their text at the start. A page rule in a cascade layer
+  declared before Relayout's loses to the column's text alignment.
 - In a column with `rl-align-*`, a child is as wide as its content.
   `rl-width-fill` on the child stretches it across again.
 
