@@ -55,8 +55,9 @@ each with the steps of the scale.
 
 `--rl-padding-default` isn't defined until a page sets it. Set, it pads
 every column, row, grid and frame without an `rl-padding-*` class. It sits
-in the `rl-defaults` cascade layer, so any padding rule of the page's own
-wins over it.
+in the `rl-defaults` cascade layer, so a padding rule of the page's own
+wins over it, unless the page keeps that rule in a cascade layer declared
+before Relayout's.
 
 ## Width
 

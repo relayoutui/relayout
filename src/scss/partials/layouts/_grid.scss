@@ -10,7 +10,7 @@
 @layer rl-defaults {
     .rl-grid { padding: var(--rl-padding-default, revert-layer); }
 
-    // The browser's margins on a cell, such as a paragraph's, would add to the gap; any margin rule of the page's own
+    // The browser's margins on a cell, such as a paragraph's, would add to the gap; a margin rule of the page's own
     // still applies, and a dialog and a popover keep theirs (layouts/_column.scss)
     .rl-grid > :where(:not(dialog, [popover])) { margin-block: 0; }
 }

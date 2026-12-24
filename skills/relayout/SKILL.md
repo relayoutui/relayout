@@ -246,9 +246,21 @@ around it. These ten rules are what goes wrong most:
   `blockquote` a margin above and below. A column, a row and a grid take
   those off their children, so the gap is the only space between them. A
   margin the page's own CSS sets still applies, and adds to the gap rather
-  than merging with it. Running text, such as an article or the body of a
-  docs page, keeps its margins: put it in an element with no layout class,
-  where they space it as the browser does.
+  than merging with it, unless the page keeps it in a cascade layer declared
+  before Relayout's (*With Tailwind*, below). Running text, such as an
+  article or the body of a docs page, keeps its margins: put it in an
+  element with no layout class, where they space it as the browser does.
+- **With Tailwind**, which keeps its CSS in cascade layers, load Relayout
+  into a layer of its own between Tailwind's `base` and `components`.
+  Loaded after Tailwind without it, Relayout's defaults, which sit in the
+  `rl-defaults` layer, beat Tailwind's classes: `mt-4` on a layout's child
+  gives no margin. The first line sets the order, so it comes first:
+
+  ```css
+  @layer theme, base, relayout, components, utilities;
+  @import "@relayoutui/relayout/relayout.css" layer(relayout);
+  @import "tailwindcss";
+  ```
 - Say what grows: the element that should take the rest of a row is
   `rl-width-fill`, and of a column `rl-height-fill`.
 - Classes combine freely:

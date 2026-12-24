@@ -12,8 +12,9 @@
     .rl-column { padding: var(--rl-padding-default, revert-layer); }
 
     // The gap is the space between children: a margin the browser gives a heading, a paragraph or a list would add to
-    // it, since a flex layout doesn't collapse margins. The layer takes off the browser's margins only, and any margin
-    // rule of the page's own still applies, as a margin-top: auto that pushes a child to the end. A dialog and a popover
+    // it, since a flex layout doesn't collapse margins. The layer takes off the browser's margins, and a margin rule of
+    // the page's own still applies, as a margin-top: auto that pushes a child to the end, unless the page keeps it in a
+    // cascade layer declared before this one, as Tailwind's utilities when Tailwind loads first. A dialog and a popover
     // keep theirs: the browser centers them in the window with margin: auto, and out of the flow they add to no gap.
     .rl-column > :where(:not(dialog, [popover])) { margin-block: 0; }
 
