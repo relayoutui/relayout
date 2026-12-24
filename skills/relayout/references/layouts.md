@@ -30,8 +30,8 @@ for page structure, forms, and any run of elements with even spacing.
   own for the column, wins over that text alignment:
   `rl-column rl-align-center rl-text-start` centers the children and starts
   each line of their text at the start. A page rule for the column in a
-  cascade layer declared before Relayout's loses to it. A rule for a child
-  sets that child's own alignment, in any layer.
+  cascade layer declared before Relayout's loses to that alignment. A rule
+  for a child sets that child's own alignment, in any layer.
 - In a column with `rl-align-*`, a child is as wide as its content.
   `rl-width-fill` on the child stretches it across again.
 
