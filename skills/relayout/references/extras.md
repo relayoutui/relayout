@@ -140,7 +140,7 @@ it.
     --rl-gap-default: var(--rl-space-0);
     --rl-radius-default: var(--rl-space-0);
     --rl-border-default: solid 1px hsl(0, 0%, 50%);
-    --rl-fill-min: 16rem;  /* the minimum of a fill child in a wrapping row */
+    --rl-fill-min: 8rem;  /* the minimum of a fill child in a wrapping row */
     /* --rl-padding-default isn't defined until a page sets it */
 
     /* The scales */

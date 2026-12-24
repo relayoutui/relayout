@@ -200,8 +200,10 @@ around it. These ten rules are what goes wrong most:
    row, `rl-width-fill` takes the width the others leave, and
    `rl-height-fill` stretches the child to the row's height. In a column,
    `rl-height-fill` takes the height the others leave, and `rl-width-fill`
-   stretches it across. A fill element in a wrapping row is at least 16rem
-   (256px) wide, so with less left it moves to a line of its own.
+   stretches it across. A fill element in a wrapping row is at least 8rem
+   (128px) wide, so with less left it moves to a line of its own. The
+   content beside a sidebar sets 16rem on its row
+   ([patterns.md](references/patterns.md), *Sidebars*).
 3. **A row that holds scrolling areas needs `rl-nowrap`.** A wrapping row
    grows to fit its tallest child, so nothing in it ever overflows, and
    nothing scrolls.

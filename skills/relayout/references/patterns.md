@@ -100,12 +100,14 @@ line of your own.
 ## Sidebars
 
 **A sidebar that moves below the content on a narrow screen.** The page
-scrolls as a whole and nothing scrolls inside. The main area drops below the
-sidebar under 456px: 12em, the gap and the fill's 16rem minimum. A smaller
+scrolls as a whole and nothing scrolls inside. The row sets
+`--rl-fill-min: 16rem` in place of the default 8rem, since a main area
+narrower than that is too narrow to read beside the sidebar: it drops below
+the sidebar under 456px, which is 12em, the gap and 16rem. A smaller
 `--rl-fill-min` on the row keeps it beside longer.
 
 ```html
-<div class="rl-row rl-align-start rl-gap-m">
+<div class="rl-row rl-align-start rl-gap-m" style="--rl-fill-min: 16rem;">
     <aside class="rl-column rl-gap-s rl-padding-m rl-border" style="width: 12em;">
         <a href="#">Nav item 1</a>
         <a href="#">Nav item 2</a>
@@ -115,19 +117,19 @@ sidebar under 456px: 12em, the gap and the fill's 16rem minimum. A smaller
 ```
 
 **The sidebar after the content.** Put it last: it is then on the right, and
-it is the sidebar that moves below on a phone. The order of the markup is
+it is the sidebar that moves below on a phone, again under 456px. The order of the markup is
 the order on a phone; a sidebar on the left that should move below the
 content needs `order` in a media or container query of your own.
 
 ```html
-<div class="rl-row rl-align-start rl-gap-m">
+<div class="rl-row rl-align-start rl-gap-m" style="--rl-fill-min: 16rem;">
     <main class="rl-width-fill">…</main>
     <aside style="width: 12em;">…</aside>
 </div>
 ```
 
 **A picture beside text.** The text takes the width the picture leaves, and
-moves below it when less than 16rem is left.
+moves below it when less than 8rem is left.
 
 ```html
 <div class="rl-row rl-align-start rl-gap-l">

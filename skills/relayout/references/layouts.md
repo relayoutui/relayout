@@ -133,11 +133,12 @@ A child grows with `rl-width-fill` or `rl-height-fill`. Both go on the
   gets its content's height and an equal share of what is left, so they are
   the same height only when their content is.
 - **The minimum in a row that wraps.** A fill child there is at least
-  `--rl-fill-min` wide, 16rem (256px), or the row's width when that is less,
-  so it moves to a line of its own before it gets narrower. A content area
-  beside a 12em sidebar drops below it under 456px. `--rl-fill-min` is a
-  length: a smaller one on the row keeps the child beside the others longer,
-  and `0px` keeps it beside them at any width. In a row with `rl-nowrap` the
+  `--rl-fill-min` wide, 8rem (128px), or the row's width when that is less,
+  so it moves to a line of its own before it gets narrower. `--rl-fill-min`
+  is a length: a larger one on the row moves the child sooner, as the 16rem
+  the content beside a sidebar sets ([patterns.md](patterns.md),
+  *Sidebars*), a smaller one keeps it beside the others longer, and `0px`
+  keeps it beside them at any width. In a row with `rl-nowrap` the
   child has no minimum, and can shrink below its content. In an
   `rl-nowrap-scroll` strip it takes what is left, down to its longest word.
 - Content wider than a fill child, such as a long line of code or a table,
