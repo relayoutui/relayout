@@ -99,8 +99,9 @@ Each time you write or change markup:
      that stick out;
    - an element with an `rl-` class and content inside that has no height or
      no width, such as a frame whose parent has no height;
-   - a heading, a paragraph or another element whose margin adds to the gap
-     of its layout (*Writing it*);
+   - an element whose margin adds to the gap of its layout: one the page's
+     CSS sets, or the browser's at the sides of a `figure` or a `blockquote`
+     in a row (*Writing it*);
    - `relayout.css` not loaded on the page, and each file the page failed to
      load.
 
@@ -175,9 +176,9 @@ Each time you write or change markup:
   and footer leave (`rl-height-fill`), so the footer stays at the bottom of
   a short page. A longer page grows and scrolls.
 - The browser gives `body` an 8px margin, which makes a column as tall as
-  the window 16px taller than it, so a short page scrolls, and gives
-  headings and paragraphs margins that add to each gap (*Writing it*). The
-  page's CSS sets `body, h1, h2, p { margin: 0; }`.
+  the window 16px taller than it, so a short page scrolls. The page's CSS
+  sets `body { margin: 0; }`. The headings and paragraphs need nothing: a
+  layout takes the browser's margins off its children (*Writing it*).
 - The header's two groups are pushed to its ends (`rl-justify-between`). On
   a phone, the links wrap below the name.
 - The main area is at most 1024px wide (`rl-width-xl`) and centered
@@ -200,8 +201,10 @@ around it. These ten rules are what goes wrong most:
    row, `rl-width-fill` takes the width the others leave, and
    `rl-height-fill` stretches the child to the row's height. In a column,
    `rl-height-fill` takes the height the others leave, and `rl-width-fill`
-   stretches it across. A fill element in a wrapping row is at least 16rem
-   (256px) wide, so with less left it moves to a line of its own.
+   stretches it across. A fill element in a wrapping row is at least 8rem
+   (128px) wide, so with less left it moves to a line of its own. The
+   content beside a sidebar sets 16rem on its row
+   ([patterns.md](references/patterns.md), *Sidebars*).
 3. **A row that holds scrolling areas needs `rl-nowrap`.** A wrapping row
    grows to fit its tallest child, so nothing in it ever overflows, and
    nothing scrolls.
@@ -240,12 +243,24 @@ around it. These ten rules are what goes wrong most:
 - Space siblings with `rl-gap-*`, not margins. `rl-padding-*` is the space
   inside.
 - The browser gives headings, paragraphs, lists, `pre`, `figure` and
-  `blockquote` a margin above and below. In a column, a row or a grid it
-  doesn't merge with the gap but adds to it, so the space comes out about
-  double. Where a gap spaces them, take the margins off in the page's CSS
-  (`h1, h2, h3, p, ul, ol, pre { margin: 0; }`). Running text, such as an
+  `blockquote` a margin above and below. A column, a row and a grid take
+  those off their children, so the gap is the only space between them. A
+  margin the page's own CSS sets still applies, and adds to the gap rather
+  than merging with it, unless the page keeps it in a cascade layer declared
+  before Relayout's (*With Tailwind*, below). Running text, such as an
   article or the body of a docs page, keeps its margins: put it in an
   element with no layout class, where they space it as the browser does.
+- **With Tailwind**, which keeps its CSS in cascade layers, load Relayout
+  into a layer of its own between Tailwind's `base` and `components`.
+  Loaded after Tailwind without it, Relayout's defaults, which sit in the
+  `rl-defaults` layer, beat Tailwind's classes: `mt-4` on a layout's child
+  gives no margin. The first line sets the order, so it comes first:
+
+  ```css
+  @layer theme, base, relayout, components, utilities;
+  @import "@relayoutui/relayout/relayout.css" layer(relayout);
+  @import "tailwindcss";
+  ```
 - Say what grows: the element that should take the rest of a row is
   `rl-width-fill`, and of a column `rl-height-fill`.
 - Classes combine freely:

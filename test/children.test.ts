@@ -74,15 +74,16 @@ describe('rl-width-fill in a row', () =>
 
         it('gets narrower than the minimum in a row that does not wrap', async () =>
         {
-            const { target, remove } = await mountLayout(parent, 'row', ['rl-nowrap'], '', fixed(20, 150) + child.html('rl-width-fill'), { width: 300 });
-            expect(box(target).width).toBe(150);
+            const { target, remove } = await mountLayout(parent, 'row', ['rl-nowrap'], '', fixed(20, 150) + child.html('rl-width-fill'), { width: 250 });
+            expect(box(target).width).toBe(100);
             remove();
         });
     });
 });
 
-// A fill child in a row that wraps is at least --rl-fill-min wide, 16rem (256px), or the row's width when that is less,
-// so it moves to a line of its own before it gets narrower, rather than at its longest word.
+// A fill child in a row that wraps is at least --rl-fill-min wide, 8rem (128px), or the row's width when that is less,
+// so it moves to a line of its own before it gets narrower, rather than at its longest word. The content beside a
+// sidebar sets 16rem on its row, the default before 0.9.0.
 describe('the minimum of rl-width-fill in a row that wraps', () =>
 {
     describe.each(COMBINATIONS)('of the $parent form, with $child.name', ({ parent, child }) =>
@@ -97,24 +98,30 @@ describe('the minimum of rl-width-fill in a row that wraps', () =>
             return { beside: found.top === first.top, width: found.width };
         }
 
-        it('stays beside when the space left is at least 256px', async () =>
+        it('stays beside when the space left is at least 128px', async () =>
         {
-            expect(await placed(420)).toEqual({ beside: true, width: 270 });
+            expect(await placed(280)).toEqual({ beside: true, width: 130 });
         });
 
         it('moves to its own line when the space left is less, and takes the whole line', async () =>
         {
-            expect(await placed(400)).toEqual({ beside: false, width: 400 });
+            expect(await placed(270)).toEqual({ beside: false, width: 270 });
         });
 
         it('is as wide as the row on its own line when the row is narrower than the minimum', async () =>
         {
-            expect(await placed(200)).toEqual({ beside: false, width: 200 });
+            expect(await placed(120)).toEqual({ beside: false, width: 120 });
         });
 
         it('follows --rl-fill-min set on the row', async () =>
         {
-            expect(await placed(400, '--rl-fill-min: 10rem;')).toEqual({ beside: true, width: 250 });
+            expect(await placed(280, '--rl-fill-min: 10rem;')).toEqual({ beside: false, width: 280 });
+        });
+
+        it('stays beside down to 256px left with --rl-fill-min: 16rem on the row, as the content beside a sidebar', async () =>
+        {
+            expect(await placed(410, '--rl-fill-min: 16rem;')).toEqual({ beside: true, width: 260 });
+            expect(await placed(400, '--rl-fill-min: 16rem;')).toEqual({ beside: false, width: 400 });
         });
 
         it('stays beside at any width with --rl-fill-min: 0px', async () =>
@@ -124,7 +131,7 @@ describe('the minimum of rl-width-fill in a row that wraps', () =>
 
         it('keeps content wider than the row inside it, so the content scrolls there and the page does not', async () =>
         {
-            expect(await placed(400, '', '<div style="overflow: auto;"><div style="width: 2000px;">Code</div></div>')).toEqual({ beside: false, width: 400 });
+            expect(await placed(400, '', '<div style="overflow: auto;"><div style="width: 2000px;">Code</div></div>')).toEqual({ beside: true, width: 250 });
         });
 
         // A row as wide as its content, as in a centered column, has no space to fill. The browser sizes it as if the
@@ -132,7 +139,7 @@ describe('the minimum of rl-width-fill in a row that wraps', () =>
         // narrower than the minimum moves below them. The docs say to leave the class off there, or to set 0px.
         describe('in a row whose width comes from its content, in a centered column', () =>
         {
-            async function placedInContent(rowStyle: string, content = 'Saved to your list'): Promise<boolean>
+            async function placedInContent(rowStyle: string, content = 'Saved'): Promise<boolean>
             {
                 const row = layoutOf(parent, 'row', ['rl-gap-m'], rowStyle, fixed(24, 24) + child.html('rl-width-fill', undefined, content));
                 const { target, all, remove } = await mount(layoutOf(parent, 'column', ['rl-align-center'], '', row), { form: parent });
@@ -161,10 +168,10 @@ describe('the minimum of rl-width-fill in a row that wraps', () =>
 
         it('has no minimum in a strip that scrolls with rl-nowrap-scroll, so it takes what is left and the strip does not scroll', async () =>
         {
-            const { target, all, remove } = await mountLayout(parent, 'row', ['rl-nowrap-scroll'], '', fixed(20, 150) + child.html('rl-width-fill'), { width: 300 });
+            const { target, all, remove } = await mountLayout(parent, 'row', ['rl-nowrap-scroll'], '', fixed(20, 150) + child.html('rl-width-fill'), { width: 250 });
             const [strip] = all('.rl-nowrap-scroll');
-            expect(box(target).width).toBe(150);
-            expect(strip.scrollWidth).toBe(300);
+            expect(box(target).width).toBe(100);
+            expect(strip.scrollWidth).toBe(250);
             remove();
         });
     });

@@ -55,8 +55,9 @@ each with the steps of the scale.
 
 `--rl-padding-default` isn't defined until a page sets it. Set, it pads
 every column, row, grid and frame without an `rl-padding-*` class. It sits
-in the `rl-defaults` cascade layer, so any padding rule of the page's own
-wins over it.
+in the `rl-defaults` cascade layer, so a padding rule of the page's own
+wins over it, unless the page keeps that rule in a cascade layer declared
+before Relayout's.
 
 ## Width
 
@@ -98,9 +99,12 @@ On a layout, to place its children:
 | `rl-justify-end` | `justify-content: end` | at the end | at the bottom, in a column with a height |
 | `rl-justify-between` | `justify-content: space-between` | the first at the start, the last at the end | the first at the top, the last at the bottom |
 
-The text alignment that `rl-align-*` sets on a column is a default:
-`rl-text-start`, `rl-text-center` or `rl-text-end` on the column, or a rule
-of the page's own, wins over it.
+The text alignment that `rl-align-*` sets on a column is a default, in the
+`rl-defaults` cascade layer: `rl-text-start`, `rl-text-center` or
+`rl-text-end` on the column wins over it, and so does a rule of the page's
+own for the column, unless the page keeps that rule in a cascade layer
+declared before Relayout's. A rule for a child sets that child's own
+alignment, in any layer.
 
 ## Height
 

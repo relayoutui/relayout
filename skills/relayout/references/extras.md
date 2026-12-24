@@ -28,8 +28,9 @@ square avatar. It shows where the element has a border, a background or a
 shadow.
 
 `rl-border` also rounds the corners by `--rl-radius-default` (0 until a page
-sets it). That rounding sits in the `rl-defaults` cascade layer, so any rule
-of the page's own wins over it, and `rl-radius-*` does too.
+sets it). That rounding sits in the `rl-defaults` cascade layer, so
+`rl-radius-*` wins over it, and so does a rule of the page's own, unless the
+page keeps that rule in a cascade layer declared before Relayout's.
 
 ## Divider
 
@@ -140,7 +141,7 @@ it.
     --rl-gap-default: var(--rl-space-0);
     --rl-radius-default: var(--rl-space-0);
     --rl-border-default: solid 1px hsl(0, 0%, 50%);
-    --rl-fill-min: 16rem;  /* the minimum of a fill child in a wrapping row */
+    --rl-fill-min: 8rem;  /* the minimum of a fill child in a wrapping row */
     /* --rl-padding-default isn't defined until a page sets it */
 
     /* The scales */

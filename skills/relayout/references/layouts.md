@@ -3,6 +3,11 @@
 Four layouts set the direction of their children: `rl-column`, `rl-row`,
 `rl-grid` and `rl-frame`. Each is `box-sizing: border-box`, and spaces its
 children by `--rl-gap-default` (0) until an `rl-gap-*` class says otherwise.
+A column, a row and a grid take the browser's margins above and below off
+their children, so the gap is the only space between them. A margin the
+page's CSS sets still applies, unless the page keeps it in a cascade layer
+declared before Relayout's ([SKILL.md](../SKILL.md), *With Tailwind*). A
+frame's child, a `dialog` and a popover keep the browser's.
 
 ## `rl-column`
 
@@ -22,9 +27,11 @@ for page structure, forms, and any run of elements with even spacing.
 - `rl-align-start`, `rl-align-center` and `rl-align-end` place the children
   across the column, and align their text the same way. `rl-text-start`,
   `rl-text-center` or `rl-text-end` on the column, or a rule of the page's
-  own, wins over that text alignment:
+  own for the column, wins over that text alignment:
   `rl-column rl-align-center rl-text-start` centers the children and starts
-  each line of their text at the start.
+  each line of their text at the start. A page rule for the column in a
+  cascade layer declared before Relayout's loses to that alignment. A rule
+  for a child sets that child's own alignment, in any layer.
 - In a column with `rl-align-*`, a child is as wide as its content.
   `rl-width-fill` on the child stretches it across again.
 
@@ -133,11 +140,12 @@ A child grows with `rl-width-fill` or `rl-height-fill`. Both go on the
   gets its content's height and an equal share of what is left, so they are
   the same height only when their content is.
 - **The minimum in a row that wraps.** A fill child there is at least
-  `--rl-fill-min` wide, 16rem (256px), or the row's width when that is less,
-  so it moves to a line of its own before it gets narrower. A content area
-  beside a 12em sidebar drops below it under 456px. `--rl-fill-min` is a
-  length: a smaller one on the row keeps the child beside the others longer,
-  and `0px` keeps it beside them at any width. In a row with `rl-nowrap` the
+  `--rl-fill-min` wide, 8rem (128px), or the row's width when that is less,
+  so it moves to a line of its own before it gets narrower. `--rl-fill-min`
+  is a length: a larger one on the row moves the child sooner, as the 16rem
+  the content beside a sidebar sets ([patterns.md](patterns.md),
+  *Sidebars*), a smaller one keeps it beside the others longer, and `0px`
+  keeps it beside them at any width. In a row with `rl-nowrap` the
   child has no minimum, and can shrink below its content. In an
   `rl-nowrap-scroll` strip it takes what is left, down to its longest word.
 - Content wider than a fill child, such as a long line of code or a table,
