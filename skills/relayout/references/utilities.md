@@ -102,8 +102,9 @@ On a layout, to place its children:
 The text alignment that `rl-align-*` sets on a column is a default, in the
 `rl-defaults` cascade layer: `rl-text-start`, `rl-text-center` or
 `rl-text-end` on the column wins over it, and so does a rule of the page's
-own, unless the page keeps that rule in a cascade layer declared before
-Relayout's.
+own for the column, unless the page keeps that rule in a cascade layer
+declared before Relayout's. A rule for a child sets that child's own
+alignment, in any layer.
 
 ## Height
 
