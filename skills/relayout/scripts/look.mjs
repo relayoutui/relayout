@@ -132,7 +132,8 @@ function measure()
 
     // Children of a layout with a gap whose margins add to it: in a column or a grid those above and below, in a row
     // those at the sides. relayout.css takes the browser's margins above and below off a layout's children, so in a
-    // column or a grid these are the page's own
+    // column or a grid these are the page's own; in a row they can be the browser's too, at the sides of a figure or
+    // a blockquote
     const margins = [];
     for (const layout of document.querySelectorAll('.rl-column, .rl-row, .rl-grid'))
     {

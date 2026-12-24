@@ -99,8 +99,9 @@ Each time you write or change markup:
      that stick out;
    - an element with an `rl-` class and content inside that has no height or
      no width, such as a frame whose parent has no height;
-   - an element whose margin, set in the page's CSS, adds to the gap of its
-     layout (*Writing it*);
+   - an element whose margin adds to the gap of its layout: one the page's
+     CSS sets, or the browser's at the sides of a `figure` or a `blockquote`
+     in a row (*Writing it*);
    - `relayout.css` not loaded on the page, and each file the page failed to
      load.
 

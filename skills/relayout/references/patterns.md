@@ -117,9 +117,10 @@ the sidebar under 456px, which is 12em, the gap and 16rem. A smaller
 ```
 
 **The sidebar after the content.** Put it last: it is then on the right, and
-it is the sidebar that moves below on a phone, again under 456px. The order of the markup is
-the order on a phone; a sidebar on the left that should move below the
-content needs `order` in a media or container query of your own.
+it is the sidebar that moves below on a phone, again under 456px. The order
+of the markup is the order on a phone; a sidebar on the left that should
+move below the content needs `order` in a media or container query of your
+own.
 
 ```html
 <div class="rl-row rl-align-start rl-gap-m" style="--rl-fill-min: 16rem;">

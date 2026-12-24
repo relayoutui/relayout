@@ -8,7 +8,8 @@ import { FORMS, PAGE_FORMS, layoutOf, mount, round, type Form, type Layout } fro
 // not 8px. The rule is in the cascade layer rl-defaults, so it beats the browser's own styles and loses to any rule of
 // the page's, whatever its weight and the load order: a margin the page sets, as a margin-top: auto that pushes a child
 // to the end, still applies. Inside a shadow root the component's own rules are where the page's would be. Only the
-// layout's own children lose them, and a frame keeps its child's.
+// layout's own children lose them, and a frame keeps its child's. A dialog and a popover keep theirs, which center
+// them in the window.
 
 const LAYOUTS: Layout[] = ['column', 'row', 'grid'];
 const added: HTMLStyleElement[] = [];
@@ -96,6 +97,39 @@ describe('the browser\'s margins on a layout\'s children', () =>
         {
             const { all, remove } = await mount(layoutOf(form, 'frame', [], '', '<p>Paragraph</p>'), { form });
             expect(marginsOf(all('p')[0])).toEqual(['16px', '16px']);
+            remove();
+        });
+    });
+});
+
+describe('a dialog and a popover in a layout', () =>
+{
+    /** Whether the element is as far from the window's bottom as from its top. */
+    const centered = (element: HTMLElement): boolean =>
+    {
+        const box = element.getBoundingClientRect();
+        return Math.abs(box.top - (innerHeight - box.bottom)) <= 1;
+    };
+
+    describe.each(FORMS)('in the %s form', form =>
+    {
+        it.each(LAYOUTS)('opens a modal dialog in a %s in the middle of the window', async layout =>
+        {
+            const { all, remove } = await mount(layoutOf(form, layout, ['rl-gap-m'], '', '<p>Paragraph</p><dialog>Dialog</dialog>'), { form });
+            const [dialog] = all('dialog') as HTMLDialogElement[];
+            dialog.showModal();
+            expect(centered(dialog)).toBe(true);
+            dialog.close();
+            remove();
+        });
+
+        it.each(LAYOUTS)('opens a popover in a %s in the middle of the window', async layout =>
+        {
+            const { all, remove } = await mount(layoutOf(form, layout, ['rl-gap-m'], '', '<p>Paragraph</p><div popover>Popover</div>'), { form });
+            const [popover] = all('[popover]');
+            popover.showPopover();
+            expect(centered(popover)).toBe(true);
+            popover.hidePopover();
             remove();
         });
     });

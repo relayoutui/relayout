@@ -3,6 +3,10 @@
 Four layouts set the direction of their children: `rl-column`, `rl-row`,
 `rl-grid` and `rl-frame`. Each is `box-sizing: border-box`, and spaces its
 children by `--rl-gap-default` (0) until an `rl-gap-*` class says otherwise.
+A column, a row and a grid take the browser's margins above and below off
+their children, so the gap is the only space between them. A margin the
+page's CSS sets still applies, and a frame's child, a `dialog` and a
+popover keep the browser's.
 
 ## `rl-column`
 
